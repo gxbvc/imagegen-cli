@@ -26,7 +26,7 @@ function canonicalModel(modelId: string): string {
 
 export class MlxProvider implements ImageProvider {
   name = "mlx";
-  defaultModel = "qwen-image-2.1";
+  defaultModel = "z-image-turbo"; // matches the imagegen-mlx server default (small, fast; audit Nov 27)
 
   supports(modelId: string): boolean {
     const id = modelId.toLowerCase();

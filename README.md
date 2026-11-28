@@ -63,7 +63,7 @@ imagegen-cli generate "make it night" --image shot.png --provider mlx
 |---|---|---|---|---|
 | `openai` (default) | `gpt-image-2` | `gpt-image-1.5`, `gpt-image-1`, `gpt-image-1-mini` | 16 | Sizes: `1024x1024`, `1024x1536`, `1536x1024`. Optional `--mask` for inpainting. |
 | `gemini` | `gemini-2.5-flash-image` | `gemini-3-pro-image-preview` | 3 / 14 (pro) | Pro supports `--size 1K\|2K\|4K`. |
-| `mlx` | `qwen-image-2.1` | `z-image-turbo` (`z-image`) | 1 (img2img) | Local on stud-256-01:8091. `--seed` and `--steps` work. |
+| `mlx` | `z-image-turbo` | `qwen-image-2.1` (`qwen-2.1`) | 1 (img2img) | Local on stud-256-01:8091. `--seed` and `--steps` work. |
 
 Provider routing: explicit `--provider` wins; otherwise `--model` is split on `/` (e.g. `openai/gpt-image-2`) or inferred from the prefix (`gpt-image-*`, `dall-e-*` → openai; `gemini-*` → gemini; `qwen-image-*`, `z-image-*` → mlx).
 
