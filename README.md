@@ -1,6 +1,6 @@
 # imagegen-cli
 
-CLI for generating and editing images across providers: **OpenAI** (default), **Gemini**, and local **mlx** on stud-256-01.
+CLI for generating and editing images across providers: **OpenAI** (default), **Gemini**, and local **mlx** (the imagegen-mlx daemon on a Mac you run).
 
 ## Prerequisites
 
@@ -49,7 +49,7 @@ imagegen-cli generate "detailed artwork" --model gemini-3-pro-image-preview --si
 imagegen-cli generate "a sunset" --provider gemini --no-text
 ```
 
-### Local mlx (stud-256-01)
+### Local mlx
 
 ```bash
 imagegen-cli generate "studio portrait, 85mm" --provider mlx
@@ -63,7 +63,7 @@ imagegen-cli generate "make it night" --image shot.png --provider mlx
 |---|---|---|---|---|
 | `openai` (default) | `gpt-image-2` | `gpt-image-1.5`, `gpt-image-1`, `gpt-image-1-mini` | 16 | Sizes: `1024x1024`, `1024x1536`, `1536x1024`. Optional `--mask` for inpainting. |
 | `gemini` | `gemini-2.5-flash-image` | `gemini-3-pro-image-preview` | 3 / 14 (pro) | Pro supports `--size 1K\|2K\|4K`. |
-| `mlx` | `z-image-turbo` | `qwen-image-2.1` (`qwen-2.1`) | 1 (img2img) | Local on stud-256-01:8091. `--seed` and `--steps` work. |
+| `mlx` | `z-image-turbo` | `qwen-image-2.1` (`qwen-2.1`) | 1 (img2img) | Local imagegen-mlx daemon (port 8091). `--seed` and `--steps` work. |
 
 Provider routing: explicit `--provider` wins; otherwise `--model` is split on `/` (e.g. `openai/gpt-image-2`) or inferred from the prefix (`gpt-image-*`, `dall-e-*` → openai; `gemini-*` → gemini; `qwen-image-*`, `z-image-*` → mlx).
 
@@ -123,6 +123,7 @@ JSON to stdout; status messages to stderr.
 ```env
 OPENAI_API_KEY=
 GEMINI_API_KEY=
-IMAGEGEN_MLX_URL=          # optional; defaults to stud-256-01.local:8091
+IMAGEGEN_MLX_URL=          # optional; one URL
+IMAGEGEN_MLX_HOSTS=        # optional; comma list probed in order. Or ~/.config/imagegen-cli/mlx-hosts, one URL per line. Default http://127.0.0.1:8091
 IMAGEGEN_MLX_KEY=mlx
 ```

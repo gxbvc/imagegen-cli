@@ -1,4 +1,6 @@
 import dotenv from "dotenv";
+import fs from "fs";
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -26,10 +28,38 @@ export function getOpenAIKey(): string {
   return apiKey;
 }
 
-const DEFAULT_MLX_URLS = [
-  "http://stud-256-01.local:8091",
-  "http://stud-256-01.tail478d01.ts.net:8091",
-];
+// The mlx host is local config, never a host name in this repo. Order:
+//   1. IMAGEGEN_MLX_URL: one URL, no probing.
+//   2. IMAGEGEN_MLX_HOSTS: comma-separated URLs, probed in order.
+//   3. ~/.config/imagegen-cli/mlx-hosts ($XDG_CONFIG_HOME respected): one URL per line, # comments.
+//   4. http://127.0.0.1:8091 (imagegen-mlx on this machine).
+// The two env values can also live in the tool's gitignored env file.
+export const LOCAL_MLX_URL = "http://127.0.0.1:8091";
+
+export function mlxHostsFile(): string {
+  const base = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
+  return path.join(base, "imagegen-cli", "mlx-hosts");
+}
+
+function cleanUrls(values: string[]): string[] {
+  return values
+    .map((s) => s.replace(/#.*$/, "").trim().replace(/\/$/, ""))
+    .filter(Boolean);
+}
+
+export function mlxCandidateUrls(): string[] {
+  if (process.env.IMAGEGEN_MLX_HOSTS) {
+    const list = cleanUrls(process.env.IMAGEGEN_MLX_HOSTS.split(","));
+    if (list.length > 0) return list;
+  }
+  try {
+    const list = cleanUrls(fs.readFileSync(mlxHostsFile(), "utf8").split(/\r?\n/));
+    if (list.length > 0) return list;
+  } catch {
+    // no config file: fall through to this machine
+  }
+  return [LOCAL_MLX_URL];
+}
 
 let resolvedMlxUrl: string | null = null;
 
@@ -51,7 +81,8 @@ export async function probeMlxUrl(): Promise<string> {
     return resolvedMlxUrl;
   }
   if (resolvedMlxUrl) return resolvedMlxUrl;
-  for (const base of DEFAULT_MLX_URLS) {
+  const candidates = mlxCandidateUrls();
+  for (const base of candidates) {
     try {
       const res = await fetch(`${base}/health`, {
         signal: AbortSignal.timeout(3000),
@@ -65,6 +96,7 @@ export async function probeMlxUrl(): Promise<string> {
     }
   }
   throw new Error(
-    `Could not reach imagegen-mlx at ${DEFAULT_MLX_URLS.join(" or ")}. Set IMAGEGEN_MLX_URL.`,
+    `Could not reach imagegen-mlx at ${candidates.join(" or ")}. ` +
+      `Set IMAGEGEN_MLX_URL or IMAGEGEN_MLX_HOSTS, or list URLs in ${mlxHostsFile()}.`,
   );
 }
